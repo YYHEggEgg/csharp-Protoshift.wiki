@@ -69,7 +69,7 @@ After configuring `config.json`, you should check whether `resources` is correct
 
 Also, when you enter the game, you should see the following effect. If you want to disable this feature, you can turn it off by setting `#/WindyConfig/OnlineExecWindyMode` to `Disabled` in `config.json`.
 
-  ![Windy Preview](../../csharp-Protoshift/Images/windy_welcome-to-csharp-Protoshift.jpg)
+  ![Windy Preview](https://github.com/YYHEggEgg/csharp-Protoshift/blob/main/csharp-Protoshift/Images/windy_welcome-to-csharp-Protoshift.jpg)
 
 ## Exporting a Single Release Version
 
