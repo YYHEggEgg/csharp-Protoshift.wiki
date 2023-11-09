@@ -69,7 +69,7 @@ public const string git_path = "git";
 
 另外，在您进入游戏时，应可以看到如下效果。如果您想要禁用此特性，您可以通过在 `config.json` 中将 `#/WindyConfig/OnlineExecWindyMode` 设为 `Disabled` 来将其关闭。
 
-  ![Windy Preview](../../csharp-Protoshift/Images/windy_welcome-to-csharp-Protoshift.jpg)
+  ![Windy Preview](https://github.com/YYHEggEgg/csharp-Protoshift/blob/main/csharp-Protoshift/Images/windy_welcome-to-csharp-Protoshift.jpg)
 
 ## 导出单个发布版本
 
