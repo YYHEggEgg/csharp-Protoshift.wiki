@@ -7,7 +7,8 @@
 - [`latest.packet.log` 注解](#latestpacketlog-注解)
 - [`latest.player.stat.log` 注解](#latestplayerstatlog-注解)
 - [OrderedPacket 策略](#orderedpacket-策略)
-- [自行搭建 Protos 远程存储库](#自行搭建-protos-远程存储库)
+- [自行搭建 Protos 远程 Git 存储库](#自行搭建-protos-远程-git-存储库)
+- [内置脚本](#内置脚本)
 
 ## Packet Notify 中间件
 
@@ -242,3 +243,37 @@ Warn|1001|10000|skill_issue_detect(async)|PingRsp|new|{}
 - 分支名就是 Proto 版本的标识。如果您像 `mihomo-protos` 一样有一个作为基而不存放实际 Proto 的主分支，建议您将其 `protostat.json` 中 `CurrentStat` 设为 `Deprecated`.
 
 搭建自己的 Proto Git 远程存储库后，您可能需要使您的合作者使用新的源或变更分支。有关详细信息，请参阅 [Wiki - Building - Proto 远程抓取管理](CN_Building#proto-远程抓取管理)。
+
+## 内置脚本
+
+（注意：本段描述的内容**尚未全部实装于稳定版分支**，预计于 v1.0.2 可用。有关详细信息，请参见 [PR #36](https://github.com/YYHEggEgg/csharp-Protoshift/pull/36)。）
+
+csharp-Protoshift 库内置了许多脚本，供重复性的日常任务使用。目前主要分为两种：构建任务类与测试运行类。其在 Windows 与 Unix 平台均可用，并都可以以下附的无扩展名方式执行。
+
+为脚本所提供的参数均会被传入到真实的程序，所以也可以使用 `--help` 来获取命令行使用指南。
+
+构建任务类有以下脚本可用（均以 Git 根目录为调用目录）：
+
+```sh
+./run
+./scripts/run-rel
+./update [args]
+./scripts/rebuild [args]
+./scripts/publish [args]
+```
+
+其中：
+
+- `./run` 使用 `DEBUG` 配置生成并运行 csharp-Protoshift 代理服务器，`./scripts/run-rel` 使用 `RELEASE` 配置运行。
+- `./update` 使用 `git pull` 拉取 **csharp-Protoshift Git 存储库**的上游更新，`./scripts/rebuild` 进行重新构建，而 `./scripts/publish` 导出完整的发布版本。三个脚本都会拉取 Proto 存储库对应分支的上游更新。
+
+此外，下面两个脚本可以运行 Protoshift Benchmark：
+
+```sh
+./scripts/run-benchmark [args]
+./scripts/run-benchmark-debug [args]
+```
+
+Protoshift Benchmark 可对 Protoshift 的性能进行基准测试，但您**必须自己准备测试用数据**（通常使用服务器运行时产生的 `*.packet.log`）。有关参数及用法，请键入 `--help` 选项查看。
+
+在 `DEBUG` 配置下实际上无法运行 Benchmark，`run-benchmark-debug` 仅用于需要外部调试时启动程序，以供调试软件附加到进程。

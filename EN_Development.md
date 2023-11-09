@@ -8,6 +8,7 @@ This page provides some tutorials about advanced DIY options for Protoshift, and
 - [`latest.player.stat.log` Annoations](#latestplayerstatlog-annoations)
 - [OrderPacket Policy](#orderpacket-policy)
 - [Building Your Own Protos Remote Git Repository](#building-your-own-protos-remote-git-repository)
+- [Built-in Scripts](#built-in-scripts)
 
 ## Packet Notify Middleware
 
@@ -241,3 +242,37 @@ Next, let's introduce the Proto repository format for use with csharp-Protoshift
 - The branch name is the identifier of the Proto version. If you have a main branch like `mihomo-protos` which serves as a base but does not contain actual Protos, it is recommended to set its `CurrentStat` to `Deprecated` in its `protostat.json` file.
 
 After setting up your own Proto Git remote repository, you may need to instruct your collaborators to use the new source or change branches. For more detailed information, please refer to [Wiki - Building - Managing Proto Remote Fetch](EN_Building#proto-remote-fetch-management).
+
+## Built-in Scripts
+
+(Note: The contents described in this section **have not been fully implemented in the stable branch yet**. They are expected to be available in v1.0.2. For more details, please refer to [PR #36](https://github.com/YYHEggEgg/csharp-Protoshift/pull/36).)
+
+The csharp-Protoshift repository comes with a variety of scripts for repetitive daily tasks. Currently, there are two main categories: build task scripts and test run scripts. These scripts can be executed without extensions on both Windows and Unix platforms.
+
+The parameters provided for the scripts will be passed to the actual program, so you can also use `--help` to get the command line usage guide.
+
+The following scripts are available for build tasks (all called from the Git root directory):
+
+```sh
+./run
+./scripts/run-rel
+./update [args]
+./scripts/rebuild [args]
+./scripts/publish [args]
+```
+
+Where:
+
+- `./run` generates and runs the csharp-Protoshift proxy server using the `DEBUG` configuration, while `./scripts/run-rel` runs it using the `RELEASE` configuration.
+- `./update` pulls upstream updates from the csharp-Protoshift Git repository, `./scripts/rebuild` performs a rebuild, and `./scripts/publish` exports a complete release version. All three scripts pull upstream updates for the corresponding branch in the Proto repository.
+
+In addition, the following two scripts can run Protoshift Benchmark:
+
+```sh
+./scripts/run-benchmark [args]
+./scripts/run-benchmark-debug [args]
+```
+
+Protoshift Benchmark can be used to benchmark the performance of Protoshift, but you **must prepare your own test data** (usually generated during server runtime as `*.packet.log`). For parameters and usage, please enter the `--help` option.
+
+In the `DEBUG` configuration, Benchmark cannot actually be run, and `run-benchmark-debug` is only used to start the program when external debugging is required, so that debugging software can attach to the process.
