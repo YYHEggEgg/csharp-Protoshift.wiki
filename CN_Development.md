@@ -246,8 +246,6 @@ Warn|1001|10000|skill_issue_detect(async)|PingRsp|new|{}
 
 ## 内置脚本
 
-（注意：本段描述的内容**尚未全部实装于稳定版分支**，预计于 v1.0.2 可用。有关详细信息，请参见 [PR #36](https://github.com/YYHEggEgg/csharp-Protoshift/pull/36)。）
-
 csharp-Protoshift 库内置了许多脚本，供重复性的日常任务使用。目前主要分为两种：构建任务类与测试运行类。其在 Windows 与 Unix 平台均可用，并都可以以下附的无扩展名方式执行。
 
 为脚本所提供的参数均会被传入到真实的程序，所以也可以使用 `--help` 来获取命令行使用指南。
@@ -276,4 +274,4 @@ csharp-Protoshift 库内置了许多脚本，供重复性的日常任务使用�
 
 Protoshift Benchmark 可对 Protoshift 的性能进行基准测试，但您**必须自己准备测试用数据**（通常使用服务器运行时产生的 `*.packet.log`）。有关参数及用法，请键入 `--help` 选项查看。
 
-在 `DEBUG` 配置下实际上无法运行 Benchmark，`run-benchmark-debug` 仅用于需要外部调试时启动程序，以供调试软件附加到进程。
+在 `DEBUG` 配置下实际上无法运行 Benchmark，`run-benchmark-debug` 仅用于需要外部调试时启动程序，以供调试软件附加到进程。它还会设置环境变量 `COMPLUS_ForceENC=1` 来使调试开启热重载。
