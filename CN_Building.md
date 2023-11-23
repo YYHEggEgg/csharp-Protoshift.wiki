@@ -15,8 +15,9 @@
 
 - [.NET 6.0 Runtime](https://dotnet.microsoft.com/zh-cn/download/dotnet/6.0)。它用于生成与运行软件。
 - [Git](https://git-scm.com/downloads)。它用于克隆源代码以及收取本软件的更新。
-- [Protocol Buffers 编译器（protoc）](https://github.com/protocolbuffers/protobuf/releases/tag/v21.12)，并添加到您的系统的 PATH 环境变量。它用于实时编译必要文件。为保持一致性，我们建议使用版本 21.12。  
-  **注意请根据您的系统下载发行页下方以 `protoc` 开头的压缩包**。此处同样提供部分下载链接：[v21.12 Windows x64](https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-win64.zip) | [v21.12 Linux x64](https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-linux-x86_64.zip)
+- ~~[Protocol Buffers 编译器（protoc）](https://github.com/protocolbuffers/protobuf/releases/tag/v21.12)，并添加到您的系统的 PATH 环境变量。它用于实时编译必要文件。为保持一致性，我们建议使用版本 21.12。~~  
+  ~~注意请根据您的系统下载发行页下方以 `protoc` 开头的压缩包。此处同样提供部分下载链接：[v21.12 Windows x64](https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-win64.zip) | [v21.12 Linux x64](https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-linux-x86_64.zip)~~  
+  于 v1.1.0 版本起，您已不需要下载安装 protoc 来使用。如果需要使用自己计算机上的 protoc 可执行文件，请您按下示教程修改 `OuterInvokeConfig.cs`.
 - 一个真正的服务器。
 
 除此之外，我个人强烈建议您：
@@ -27,14 +28,14 @@
 如果您由于某些原因无法将以上软件添加到系统环境变量，可以打开 `HandlerGenerator/OuterInvokeConfig.cs`。您将看到以下代码：
 
 ```cs
-public const string protoc_path = "protoc";
+public const string? protoc_path = null;
 /// ...
 public const string dotnet_path = "dotnet";
 /// ...
 public const string git_path = "git";
 ```
 
-将以上常量的值替换为您的程序安装位置。注意，**这不会改变脚本中引用的程序位置**。您可能同样需要对其进行修改。
+将以上常量的值替换为您的程序安装位置。注意，**这不会改变脚本中引用的程序位置**（如 `dotnet` 和 `git`）。您可能同样需要对其进行修改。
 
 ## 进行构建
 

@@ -15,8 +15,9 @@ First, you need to make sure you have installed the following software:
 
 - [.NET 6.0 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/6.0). It is used to build and run the software.
 - [Git](https://git-scm.com/downloads). It is used to clone the source code and fetch updates for this software.
-- [Protocol Buffers Compiler (protoc)](https://github.com/protocolbuffers/protobuf/releases/tag/v21.12), and add it to your system's PATH environment variable. It is used to compile necessary files in real time. For consistency, we recommend using version 21.12.  
-  **Please note to download the compressed package starting with `protoc` according to your system from the release page**. Here are some download links: [v21.12 Windows x64](https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-win64.zip) | [v21.12 Linux x64](https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-linux-x86_64.zip)
+- ~~[Protocol Buffers Compiler (protoc)](https://github.com/protocolbuffers/protobuf/releases/tag/v21.12), and add it to your system's PATH environment variable. It is used to compile necessary files in real time. For consistency, we recommend using version 21.12.~~  
+  ~~Please note to download the compressed package starting with `protoc` according to your system from the release page. Here are some download links: [v21.12 Windows x64](https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-win64.zip) | [v21.12 Linux x64](https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protoc-21.12-linux-x86_64.zip)~~  
+  Since Version v1.1.0, you don't need to install protoc any more. If you still want to use protoc Executable on your own computer, please read the following tutorial about `OuterInvokeConfig.cs`.
 - A real server.
 
 In addition, I personally strongly recommend that you:
@@ -27,7 +28,7 @@ In addition, I personally strongly recommend that you:
 If for some reason you are unable to add the above software to the system environment variables, you can open `HandlerGenerator/OuterInvokeConfig.cs`. You will see the following code:
 
 ```cs
-public const string protoc_path = "protoc";
+public const string? protoc_path = null;
 /// ...
 public const string dotnet_path = "dotnet";
 /// ...
