@@ -2,7 +2,7 @@
 
 - [Prerequisite Environment Requirements](#prerequisite-environment-requirements)
 - [Performing the Build](#performing-the-build)
-- [Proto Remote Fetch Management](#proto-remote-fetch-management)
+- [Proto Source Management](#proto-source-management)
 - [Performing Personalized Configuration](#performing-personalized-configuration)
 - [Exporting a Single Release Version](#exporting-a-single-release-version)
 - [Post-Build Tasks](#post-build-tasks)
@@ -47,21 +47,62 @@ If you are a developer and have changed Proto yourself, you may want to regenera
 
 Also, command line parameters are actually parsed by `HandlerGenerator`. Therefore, any parameters mentioned above that can be used with `./update` can also be used with `dotnet run` - but note the syntax of `dotnet run`: parameters passed to `dotnet run` need to be separated from program parameters with `--`.
 
-## Proto Remote Fetch Management
+## Proto Source Management
 
-You can use the following parameters to fetch Proto from remote:
+Proto source settings are all configured in `HandlerGenerator/Gencode_Configuration/protobuf_config.toml`. You can edit this file directly without passing command-line arguments on every run.
+
+### Using a Remote Git Repository (default)
+
+You can use the following parameters to temporarily specify a branch from the remote Git repository:
 
 ```sh
 ./update --branch-oldprotos [branch] --branch-newprotos [branch]
 ```
 
-The Branch should be available in the remote repository.  
+The Branch should be available in the remote repository.
 
-You can view the [default Proto repository](https://github.com/YYHEggEgg/mihomo-protos) here. You can also change it in `HandlerGenerator/Gencode_Configuration/protobuf_source_git.txt`.
+You can view the [default Proto repository](https://github.com/YYHEggEgg/mihomo-protos) here. You can also change it in `protobuf_config.toml` via the `git_source` key:
 
-Note that using a repository other than GitHub may change some behaviors of the program. Since it has not been fully tested, it may bring unknown problems.
+```toml
+git_source = "https://github.com/your-repo.git"
+```
 
-If no parameters are specified and there is no local Proto, the program will clone using the default branch. It is configured in `HandlerGenerator/Gencode_Configuration/default_protobuf_branches.txt`.
+Note that using a repository other than GitHub may change some behaviors of the program (e.g. the pre-build version check via GitHub raw API will be skipped). Since it has not been fully tested, it may bring unknown problems.
+
+If there is no local Proto, the program will clone using the default branches configured in `protobuf_config.toml`:
+
+```toml
+default_branch_oldprotos = "3.4_gio"
+default_branch_newprotos = "3.4_live"
+```
+
+### Skipping Git (offline mode)
+
+If you want to avoid any dependency on a remote Git repository, enable the following switch in `protobuf_config.toml`:
+
+```toml
+skip_git_update = true
+```
+
+When enabled, `HandlerGenerator` will perform no git operations at all and will use whatever files are already present in the hardcoded build directories. You must do the following proto files configuration in advance (paths are relative to the project root):
+
+- In `OldProtoHandlers`, create the folder `Google.Protobuf/Protos` and place the server's Proto files in it.
+- In `NewProtoHandlers`, create the folder `Google.Protobuf/Protos` and place the client's Proto files in it.
+- Obtain the `cmdid.csv` files for both sets of Proto files and place them in `OldProtoHandlers/Google.Protobuf/cmdid.csv` and `NewProtoHandlers/Google.Protobuf/cmdid.csv`, respectively. They should have two columns: the Proto message name and the `CmdId`, and should not contain the header row.
+
+Additionally, our program needs to scan and patch the compiled C# files, so you must configure the C# namespace name. The default is `MiHomo.Protos`, but your own Protobuf definitions may differ. You need to add the following fields to the TOML configuration:
+
+```toml
+# If your proto files have a different 'package' declaration
+# (from 'package miHomo.Protos'), you need to set this value
+# to the PascalCase version of that declaration.
+# Protos without any 'package' declaration or a shared 'package'
+# definition are NOT accepted.
+oldprotos_csharp_namespace = "Proto"
+# newprotos_csharp_namespace = "MiHomo.Protos"
+```
+
+The C# namespace you specify here is generally the `PascalCase` version of your `package` declaration. As the comment indicates, if your proto files lack any `package` declaration, the program cannot handle them, as it would be unable to perform effective replacement and patching.
 
 ## Performing Personalized Configuration
 

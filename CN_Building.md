@@ -2,7 +2,7 @@
 
 - [前置环境需求](#前置环境需求)
 - [进行构建](#进行构建)
-- [Proto 远程抓取管理](#proto-远程抓取管理)
+- [Proto 来源管理](#proto-来源管理)
 - [进行个性化配置](#进行个性化配置)
 - [导出单个发布版本](#导出单个发布版本)
 - [生成后任务](#生成后任务)
@@ -47,21 +47,62 @@ public const string git_path = "git";
 
 另外，命令行参数实际由 `HandlerGenerator` 解析。因此，上文提到的任何可以对 `./update` 使用的参数均可对 `dotnet run` 使用 - 但是需要注意 `dotnet run` 的语法：传递给 `dotnet run` 的参数与程序的参数之间需要以 `--` 分隔。
 
-## Proto 远程抓取管理
+## Proto 来源管理
 
-您可以使用以下参数指定从远端获取 Proto：
+Proto 来源的相关配置统一在 `HandlerGenerator/Gencode_Configuration/protobuf_config.toml` 中进行。您可以直接编辑该文件来调整各项设置，无需在每次运行时传递命令行参数。
+
+### 使用远程 Git 存储库（默认）
+
+您可以使用以下参数临时指定从远端 Git 存储库的特定分支获取 Proto：
 
 ```sh
 ./update --branch-oldprotos [branch] --branch-newprotos [branch]
 ```
 
-其中的 Branch 为远端存储库中可用的分支。  
+其中的 Branch 为远端存储库中可用的分支。
 
-您可以在此查看 [默认的 Proto 存储库](https://github.com/YYHEggEgg/mihomo-protos)。也可以在 `HandlerGenerator/Gencode_Configuration/protobuf_source_git.txt` 中对其进行更改。
+您可以在此查看 [默认的 Proto 存储库](https://github.com/YYHEggEgg/mihomo-protos)。也可以在 `protobuf_config.toml` 中通过 `git_source` 键对其进行更改：
 
-注意，使用 GitHub 以外的存储库会导致程序的某些行为发生改变。由于其未经充分测试，可能带来未知的问题。
+```toml
+git_source = "https://github.com/your-repo.git"
+```
 
-如果不指定参数而本地又没有 Proto 的话，程序会使用默认的分支进行克隆。其在 `HandlerGenerator/Gencode_Configuration/default_protobuf_branches.txt` 中配置。
+注意，使用 GitHub 以外的存储库会导致程序的某些行为发生改变（例如构建前的版本检查将跳过 GitHub raw API 快速路径）。由于其未经充分测试，可能带来未知的问题。
+
+如果本地没有 Proto 的话，程序会使用 `protobuf_config.toml` 中配置的默认分支进行克隆：
+
+```toml
+default_branch_oldprotos = "3.4_gio"
+default_branch_newprotos = "3.4_live"
+```
+
+### 跳过 Git（离线模式）
+
+如果您希望完全不依赖远程 Git 存储库，可以在 `protobuf_config.toml` 中开启以下开关：
+
+```toml
+skip_git_update = true
+```
+
+开启后，`HandlerGenerator` 将不会进行任何 git 操作，直接使用硬编码构建目录中已有的文件。您需要提前进行如下 Proto 文件配置（相对于项目根目录）：
+
+- 在 `OldProtoHandlers` 下创建文件夹 `Google.Protobuf/Protos`，并将服务器的 Proto 文件放入其中。
+- 在 `NewProtoHandlers` 下创建文件夹 `Google.Protobuf/Protos`，并将客户端的 Proto 文件放入其中。
+- 获取两套 Proto 的 `cmdid.csv` 文件，并分别放入 `OldProtoHandlers/Google.Protobuf/cmdid.csv` 和 `NewProtoHandlers/Google.Protobuf/cmdid.csv` 中。它们应有两列，分别为 Proto 消息名称和 `CmdId`，且不应包含表头行。
+
+此外，我们的程序需要扫描编译的 C# 文件并修补，因此需要配置 C# 命名空间的名称。默认是 `MiHomo.Protos`，但您自己的 Protobuf 定义可能并非如此。您需要在 TOML 配置中添加以下字段：
+
+```toml
+# If your proto files have a different 'package' declaration
+# (from 'package miHomo.Protos'), you need to set this value
+# to the PascalCase version of that declaration.
+# Protos without any 'package' declaration or a shared 'package'
+# definition are NOT accepted.
+oldprotos_csharp_namespace = "Proto"
+# newprotos_csharp_namespace = "MiHomo.Protos"
+```
+
+此处填写的 C# 命名空间一般是您 `package` 定义的 `PascalCase` 版本。如同注释所示，如果您的 Proto 文件没有任何 `package` 声明，那么程序是无法处理这种文件的，因为无法进行有效的替换修补。
 
 ## 进行个性化配置
 
